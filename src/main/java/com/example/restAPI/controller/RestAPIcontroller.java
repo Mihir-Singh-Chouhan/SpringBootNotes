@@ -2,43 +2,45 @@ package com.example.restAPI.controller;
 
 import com.example.restAPI.entity.generalEntry;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.ArrayList;
-import java.util.HashMap;
+import org.springframework.beans.factory.annotation.Autowired;
+import com.example.restAPI.repository.GeneralEntryRepository;
+import java.util.Optional;
 import java.util.List;
-import java.util.Map;
+
 
 @RestController
 @RequestMapping("/general")  // for wraping the below endpoints
 public class RestAPIcontroller {
 
-    private Map<Long,generalEntry> generalEntries = new HashMap();
+  @Autowired
+  private GeneralEntryRepository repo;
 
   @GetMapping  //http://localhost:8080/general
   public List<generalEntry> getAll(){
-    return new ArrayList<>(generalEntries.values());
+    return repo.findAll();
   }
 
   @PostMapping  //http://localhost:8080/general
-    public boolean createEntry(@RequestBody generalEntry values){
-      generalEntries.put(values.getId(), values);
-          return true;
+    public generalEntry createEntry(@RequestBody generalEntry values){
+         return repo.save(values);
     }
 
     @GetMapping("id/{myId}")  //http://localhost:8080/general/id/{id}
     public generalEntry getGeneralEntryById(@PathVariable Long myId){
-       return generalEntries.get(myId);
+       Optional<generalEntry> result = repo.findById(myId);
+       return result.orElse(null);
     }
 
     @DeleteMapping("id/{myId}")  //http://localhost:8080/general/id/{id}
-      public generalEntry deleteGeneralById(@PathVariable Long myId){
+      public void deleteGeneralById(@PathVariable Long myId){
 
-        return generalEntries.remove(myId);
+        repo.deleteById(myId);
     }
 
     @PutMapping("id/{Id}")  //http://localhost:8080/general/id/{id}
     public generalEntry updateGeneralById(@PathVariable Long Id, @RequestBody generalEntry payload ){
-      return generalEntries.put(Id,payload);
+      payload.setId(Id);
+      return repo.save(payload);
     }
 
 }
